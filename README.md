@@ -1,98 +1,81 @@
 <div align="center">
 
-<img src="./icons/logo-light.png" alt="PeerDrop logo" width="84" height="84" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./icons/logo-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="./icons/logo-light.png" />
+  <img alt="PeerDrop" src="./icons/logo-light.png" width="88" height="88" />
+</picture>
 
 # PeerDrop
 
-**Direct browser-to-browser file sharing, room chat, and streaming.**
+**Drop files directly. No accounts. No cloud.**
 
-Zero accounts. Zero cloud storage. Zero build step. Flat monochrome design.
+A simple, private peer-to-peer workspace in your browser for sharing files, chatting, and streaming—with zero build step and a calm monochrome interface.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-0A0A0B.svg)](LICENSE)
-[![Vanilla ES6+](https://img.shields.io/badge/Vanilla-ES6%2B%20Modules-0A0A0B.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![WebRTC](https://img.shields.io/badge/Powered%20By-WebRTC-0A0A0B.svg)](https://webrtc.org/)
-[![PeerJS 1.5.2](https://img.shields.io/badge/Signaling-PeerJS%201.5.2-0A0A0B.svg)](https://peerjs.com/)
+<p>
+  <a href="https://otsou-code.github.io/PeerDrop"><strong>Launch App</strong></a>
+  ·
+  <a href="https://github.com/OTSOU-CODE/PeerDrop/issues">Report a Bug</a>
+  ·
+  <a href="LICENSE">MIT License</a>
+</p>
+
+![Vanilla ES6+](https://img.shields.io/badge/Vanilla-ES6%2B-0A0A0B?style=flat-square)
+![WebRTC](https://img.shields.io/badge/WebRTC-Direct%20P2P-0A0A0B?style=flat-square)
+![Zero Build](https://img.shields.io/badge/Build%20Step-None-0A0A0B?style=flat-square)
+![Zero Frameworks](https://img.shields.io/badge/Frameworks-Zero-0A0A0B?style=flat-square)
 
 </div>
 
 ---
 
-## Features
+## How It Works
 
-- **Hybrid Star-Mesh P2P** — Host relays lightweight control messages; file transfers, video streams, and screen shares flow directly peer-to-peer over WebRTC.
-- **Hardened Direct File Transfers** — Raw DataChannel framing (`[1B type][4B seq][payload]`), single async mutex pump (no `requestAnimationFrame` stall in background tabs), negotiated SCTP chunk size (`16–64 KB`), explicit `file_start` / `eof` / `ack_complete` handshake, 0-byte fast path, incremental CRC32 + SHA-256 verification (≤ 128 MB), cancel / pause / resume / retry, and local `Save Again`.
-- **4-Tier Streaming Downloads** — Automatically selects the best disk-backed sink to avoid browser RAM crashes:
-  1. File System Access API (`showSaveFilePicker`) on Chrome/Edge desktop
-  2. OPFS Dedicated Worker (`createSyncAccessHandle`) on Firefox, Safari, Android Chrome, and iOS
-  3. Hardened Service Worker `ReadableStream` with pull-based credit backpressure
-  4. Capped in-memory `Blob` fallback (`150 MB` mobile / `500 MB` desktop)
-- **Optional End-to-End Encryption (AES-256-GCM)** — Room key lives only in the URL `#ROOMCODE.KEY` fragment and is never sent to the PeerJS signaling broker.
-- **Room Resilience & Controls** — Heartbeat presence (`ping`/`pong`), ghost-file eviction on disconnect, deterministic host migration (no forced page reload), optional knock-to-join lobby approval, room lock, mute, kick, and per-peer rate limits.
-- **Live Room Chat** — Safe linear-time AST Markdown renderer (zero `innerHTML`, zero ReDoS), replies, emoji reactions, edit/delete, typing indicator throttling, unread badges, and bounded memory history.
-- **Video Streaming & Screen Share** — Consented `captureStream()` video streaming and `getDisplayMedia()` screen sharing with clean track teardown and browser fallback messaging.
-- **Folder Drops & Store-Mode ZIP** — Recursive folder drag-and-drop (`webkitGetAsEntry`), paste support (ignoring editable inputs), and offline store-mode `.zip` bundling for multiple shared files.
-- **Offline Zero-Dependency QR Invites** — On-device ISO-18004 QR SVG generator so private invite links and encryption keys never touch external QR APIs.
-- **Flat Monochrome Light & Dark Design** — Zero gradients, crisp `1px` borders, `>= 44×44px` touch targets, full `:focus-visible`, `prefers-reduced-motion`, `forced-colors`, safe-area insets, and WCAG AA/AAA contrast.
-- **Configurable Signaling & TURN** — Redundant STUN (`stun.cloudflare.com` + `stun.l.google.com`) plus optional self-hosted PeerServer and TURN credentials in Settings. Vendored `vendor/peerjs.min.js` works offline/LAN without external CDN scripts.
+1. **Create** a room and get a short code, invite link, or offline QR code.
+2. **Share** the link—friends join right from their browser, no sign-up needed.
+3. **Send** files, drop folders, paste images, chat, or share your screen directly peer-to-peer.
+
+> The host relays lightweight room messages; files and streams travel **directly between browsers**.
 
 ---
 
-## Quick Start
+## Highlights
 
-Serve the folder over HTTP(S) (never open `index.html` via `file://`, as WebRTC and ES modules are blocked):
+| | |
+|---|---|
+| **Direct Transfers** | Raw WebRTC DataChannel streaming with pause, resume, cancel, retry, and integrity checks (`CRC32` + `SHA-256` up to 128 MB). |
+| **Streaming to Disk** | 4-tier sink avoids tab crashes: File System Access API → OPFS Worker → Service Worker stream → capped Blob fallback. |
+| **Optional E2EE** | `AES-256-GCM` encryption whose key lives only inside the URL `#ROOM.KEY` fragment—never sent to the signaling server. |
+| **Room Chat** | Safe Markdown (no `innerHTML`), replies, emoji reactions, edit/delete, typing indicators, and unread badges. |
+| **Media & Bundles** | Consented video streaming (`captureStream`), screen sharing, recursive folder drops, and in-browser store-mode `.zip` bundling. |
+| **Offline QR Invites** | Built-in ISO-18004 QR generator keeps private room links and keys on your device. |
+| **Resilient Rooms** | Heartbeats, ghost-file cleanup, automatic host migration, knock-to-join approval, room lock, mute, and kick controls. |
+| **Clean Design** | Flat light & dark monochrome UI, zero gradients, full keyboard focus, and mobile bottom-tab navigation. |
+
+---
+
+## Run Locally
+
+Serve the folder over HTTP(S)—opening `index.html` directly via `file://` blocks WebRTC and ES modules.
 
 ```bash
-# Option A: Python
+git clone https://github.com/OTSOU-CODE/PeerDrop.git
+cd PeerDrop
+
+# Python
 python -m http.server 8080
 
-# Option B: Node
+# or Node
 npx serve .
 ```
 
 Open `http://localhost:8080` in two browser tabs or devices.
 
-> Note: Service Workers, `crypto.subtle`, and the Clipboard API require HTTPS or `localhost`. Plain HTTP LAN URLs still fall back cleanly for copying invite links.
-
 ---
 
-## Privacy & Limits (Honest Disclosures)
+## Testing
 
-- **No cloud file storage.** Shared files and chat messages travel directly between browsers and exist only in memory while a room is open.
-- **Signaling metadata.** The default public PeerJS broker (`0.peerjs.com`) handles the WebRTC handshake and can observe room IDs, timestamps, and public IP addresses. Self-host PeerServer via **Settings** for full control.
-- **NAT traversal & IP visibility.** Peers and STUN/TURN servers can see IP addresses during WebRTC negotiation. Strict symmetric NATs (4G/5G carriers, corporate firewalls) may require a TURN server configured in **Settings**.
-- **Client file limits.** Up to `20 GB` is permitted with disk-backed sinks (FS Access / OPFS); the legacy in-memory `Blob` fallback is capped at `150 MB` on mobile / `500 MB` on desktop.
-- **Browser support for `captureStream()`.** Chrome, Edge, and Firefox support direct video element streaming; iOS Safari does not — peers can download directly instead.
-
----
-
-## File Structure
-
-```
-PeerDrop/
-├── index.html                  # Semantic HTML5 shell, icon sprite & native dialogs
-├── style.css                   # Flat zero-gradient monochrome design system
-├── sw.js                       # Hardened pull-based streaming SW & offline shell cache
-├── manifest.json               # PWA manifest (raster icons, maskable, #create shortcut)
-├── _headers                    # Security headers for Cloudflare Pages / Netlify
-├── LICENSE                     # MIT License
-├── README.md
-├── icons/                      # Monochrome PeerDrop droplet-node PNG icon set
-├── vendor/peerjs.min.js        # Vendored PeerJS 1.5.2 (zero external script CDN)
-├── js/
-│   ├── config.js               # Constants, limits, ICE defaults, dangerous extensions
-│   ├── main.js                 # Bootstrap, routing, drag-drop, dialogs, theme sync
-│   ├── state/{storage,store}.js
-│   ├── utils/{dom,format,sanitize}.js
-│   ├── p2p/{protocol,peer,room,transfer,sinks}.js
-│   ├── workers/{opfs-writer,thumbnail}.js
-│   ├── ui/{toasts,notifications,members,feed,chat}.js
-│   └── features/{crypto,markdown,qr,zip,stream,audio}.js
-└── tests/peerdrop.test.mjs     # Zero-dependency Node unit test suite
-```
-
----
-
-## Running Unit Tests
+No installs required—runs on Node's built-in test runner:
 
 ```bash
 node --test tests/peerdrop.test.mjs
@@ -100,6 +83,36 @@ node --test tests/peerdrop.test.mjs
 
 ---
 
+## Privacy & Limits
+
+- **No cloud storage:** Files and messages stay in memory or stream straight to disk while a room is open.
+- **Signaling metadata:** By default, PeerDrop uses the public PeerJS broker (`0.peerjs.com`) only to establish connections; it can see room IDs, timestamps, and public IPs. You can plug in your own PeerServer in **Settings**.
+- **NAT & IP visibility:** Direct WebRTC peers and STUN/TURN servers can observe IP addresses. Strict cellular or corporate networks may need a custom TURN relay configured in **Settings**.
+- **File size limits:** Up to **20 GB** with disk-backed sinks (FS Access / OPFS). The in-memory Blob fallback is capped at **150 MB** on mobile and **500 MB** on desktop.
+
+---
+
+## Structure
+
+```text
+PeerDrop/
+├── index.html             # Semantic shell, SVG sprite & native dialogs
+├── style.css              # Flat monochrome light/dark design system
+├── sw.js                  # Streaming download SW & offline app-shell cache
+├── manifest.json          # PWA manifest & shortcuts
+├── vendor/peerjs.min.js   # Vendored PeerJS 1.5.2 (no external JS CDN)
+├── icons/                 # Monochrome light/dark logo & PWA icon set
+├── js/                    # Zero-build ES6+ modules (p2p, ui, state, features, workers)
+└── tests/                 # Zero-dependency unit tests
+```
+
+---
+
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+Released under the [MIT License](LICENSE).
+
+<div align="center">
+  <br />
+  <sub>Simple by design. Direct by default.</sub>
+</div>

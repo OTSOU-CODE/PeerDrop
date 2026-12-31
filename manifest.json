@@ -1,7 +1,7 @@
 {
   "name": "PeerDrop",
   "short_name": "PeerDrop",
-  "description": "Direct browser-to-browser file sharing, chat, and streaming. No accounts. No cloud storage.",
+  "description": "Direct browser-to-browser file sharing, chat, and screen sharing. No accounts. No cloud storage.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

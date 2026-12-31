@@ -324,25 +324,6 @@ export class RoomController {
       return;
     }
 
-    if (data.type === 'request_stream') {
-      if (!this.limiter.allow(peerId, 'stream')) return;
-      const file = state.files.get(data.fileId);
-      if (!file) return;
-      if (file.ownerId === state.myId) {
-        this.cb.onPeerWantsStream?.(peerId, file.id);
-      } else {
-        const ownerEntry = state.guestConns.get(file.ownerId);
-        if (ownerEntry?.conn?.open) {
-          await this.sendTo(ownerEntry.conn, {
-            type: 'peer_wants_stream',
-            fileId: file.id,
-            requesterId: peerId
-          });
-        }
-      }
-      return;
-    }
-
     if (data.type === 'chat') {
       if (entry.muted || !this.limiter.allow(peerId, 'chat')) return;
       const text = validateChatText(data.text);
@@ -716,12 +697,6 @@ export class RoomController {
     if (data.type === 'peer_wants_file' && typeof data.fileId === 'string' && typeof data.requesterId === 'string') {
       if (!state.members.has(data.requesterId)) return;
       this.cb.onPeerWantsFile?.(data.requesterId, data.fileId);
-      return;
-    }
-
-    if (data.type === 'peer_wants_stream' && typeof data.fileId === 'string' && typeof data.requesterId === 'string') {
-      if (!state.members.has(data.requesterId)) return;
-      this.cb.onPeerWantsStream?.(data.requesterId, data.fileId);
       return;
     }
 

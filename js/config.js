@@ -37,8 +37,8 @@ export const TRANSFER_OPEN_TIMEOUT_MS = 15000;
 export const TRANSFER_REQUEST_TIMEOUT_MS = 25000;
 export const TRANSFER_IDLE_TIMEOUT_MS = 30000;
 export const BLOB_REVOKE_DELAY_MS = 60000;
-export const BLOB_SAFE_CAP_MOBILE = 150 * 1024 * 1024;  // 150 MB
-export const BLOB_SAFE_CAP_DESKTOP = 500 * 1024 * 1024; // 500 MB
+export const BLOB_SAFE_CAP_MOBILE = 1024 * 1024 * 1024;  // 1 GB (flushed in 16 MB Blob parts)
+export const BLOB_SAFE_CAP_DESKTOP = 2048 * 1024 * 1024; // 2 GB (flushed in 16 MB Blob parts)
 export const DEFAULT_MAX_FILE_SIZE = 2 * 1024 * 1024 * 1024; // 2 GB (higher via FS Access / OPFS)
 
 // Heartbeat & reconnection
@@ -58,7 +58,6 @@ export const RATE_LIMITS = Object.freeze({
   typing:   { max: 1,  windowMs: 2000 },
   reaction: { max: 10, windowMs: 5000 },
   download: { max: 8,  windowMs: 10000 },
-  stream:   { max: 4,  windowMs: 10000 },
   default:  { max: 20, windowMs: 5000 }
 });
 

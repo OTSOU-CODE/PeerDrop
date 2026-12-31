@@ -3,7 +3,7 @@
  * Tier 1: File System Access API (Chrome/Edge desktop) — zero RAM, 10+ GB
  * Tier 2: OPFS Dedicated Worker (Firefox/Safari/Android/iOS) — zero RAM, no COOP/COEP
  * Tier 3: Hardened Service Worker ReadableStream (pull credits)
- * Tier 4: Capped In-Memory Blob fallback (150 MB mobile / 500 MB desktop)
+ * Tier 4: Capped In-Memory Blob fallback (1 GB mobile / 2 GB desktop, 16 MB Blob parts)
  */
 import {
   BLOB_REVOKE_DELAY_MS,
@@ -12,6 +12,9 @@ import {
 } from '../config.js';
 import { isLikelyMobile } from '../utils/format.js';
 import { sanitizeFilename } from '../utils/sanitize.js';
+
+const BLOB_FLUSH_BYTES = 16 * 1024 * 1024; // coalesce raw chunks into 16 MB Blob parts
+const MAX_CACHED_BLOB_BYTES = 100 * 1024 * 1024; // avoid pinning large downloads in RAM for Save Again
 
 export function isIOSSafariStandalone() {
   const ua = navigator.userAgent || '';
@@ -126,7 +129,7 @@ export async function createDownloadSink(fileMeta, { preferSavePicker = true } =
             try { await root.removeEntry(tempName); } catch { /* ignore */ }
           }, BLOB_REVOKE_DELAY_MS);
           worker.terminate();
-          return { blob: res.size <= 100 * 1024 * 1024 ? file : null, directSaved: true };
+          return { blob: res.size <= MAX_CACHED_BLOB_BYTES ? file : null, directSaved: true };
         },
         async abort() {
           try { await callWorker('abort'); } catch { /* ignore */ }
@@ -211,25 +214,45 @@ export async function createDownloadSink(fileMeta, { preferSavePicker = true } =
     }
   }
 
-  // Tier 4: Capped In-Memory Blob Fallback
+  // Tier 4: Capped In-Memory Blob Fallback (batched into 16 MB Blob parts to avoid JS heap bloat)
   const cap = isMobile ? BLOB_SAFE_CAP_MOBILE : BLOB_SAFE_CAP_DESKTOP;
   if (fileMeta.size > cap) {
-    throw new Error(`File exceeds safe in-memory browser limit (${Math.round(cap / (1024 * 1024))} MB). Try Chrome/Edge/Firefox desktop.`);
+    const capLabel = cap >= 1024 * 1024 * 1024
+      ? `${(cap / (1024 * 1024 * 1024)).toFixed(cap % (1024 * 1024 * 1024) === 0 ? 0 : 1)} GB`
+      : `${Math.round(cap / (1024 * 1024))} MB`;
+    const msg = window.isSecureContext
+      ? `File exceeds safe in-memory browser limit (${capLabel}). Try Chrome/Edge/Firefox desktop.`
+      : `File exceeds safe in-memory limit (${capLabel}) on plain HTTP. Open via localhost or HTTPS to stream larger files to disk.`;
+    throw new Error(msg);
   }
-  const chunks = [];
+  const parts = [];
+  const pending = [];
+  let pendingBytes = 0;
+  const flushPending = () => {
+    if (pending.length === 0) return;
+    parts.push(new Blob(pending));
+    pending.length = 0;
+    pendingBytes = 0;
+  };
   return {
     tier: 'blob',
     async write(chunk) {
-      chunks.push(chunk.slice());
+      const copy = chunk.slice();
+      pending.push(copy);
+      pendingBytes += copy.byteLength;
+      if (pendingBytes >= BLOB_FLUSH_BYTES) flushPending();
     },
     async finish() {
-      const blob = new Blob(chunks, { type: 'application/octet-stream' });
-      chunks.length = 0;
+      flushPending();
+      const blob = new Blob(parts, { type: 'application/octet-stream' });
+      parts.length = 0;
       triggerAnchorDownload(blob, safeName);
-      return { blob, directSaved: true };
+      return { blob: fileMeta.size <= MAX_CACHED_BLOB_BYTES ? blob : null, directSaved: true };
     },
     async abort() {
-      chunks.length = 0;
+      pending.length = 0;
+      pendingBytes = 0;
+      parts.length = 0;
     }
   };
 }

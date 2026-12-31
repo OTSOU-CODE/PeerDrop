@@ -88,7 +88,7 @@ export function addFileCard(meta, handlers) {
     progWrap
   );
 
-  const refs = { root, meta, isMine, isVideo, dangerous, actions, progWrap, progFill, progTrack, progLeft, progRight, progErr };
+  const refs = { root, meta, isMine, dangerous, actions, progWrap, progFill, progTrack, progLeft, progRight, progErr };
   fileCards.set(meta.id, refs);
   renderCardState(refs, state.filePeerStatus.get(meta.id) || { state: 'idle' }, handlers);
 
@@ -141,7 +141,7 @@ export function updateUploadCardState(fileId, handlers) {
 }
 
 function renderCardState(refs, status, handlers) {
-  const { meta, isMine, isVideo, dangerous, actions, progWrap, progFill, progTrack, progLeft, progRight, progErr } = refs;
+  const { meta, isMine, dangerous, actions, progWrap, progFill, progTrack, progLeft, progRight, progErr } = refs;
   const nodes = [];
 
   if (isMine) {
@@ -159,14 +159,6 @@ function renderCardState(refs, status, handlers) {
 
   const s = status?.state || 'idle';
   progErr.hidden = true;
-
-  if (isVideo && s !== 'requesting' && s !== 'active' && s !== 'paused') {
-    nodes.push(el('button', {
-      type: 'button',
-      className: 'btn btn-secondary btn-sm',
-      on: { click: () => handlers.onStream?.(meta) }
-    }, icon('play', 14), el('span', { textContent: 'Stream' })));
-  }
 
   if (s === 'idle' || s === 'canceled') {
     progWrap.hidden = true;

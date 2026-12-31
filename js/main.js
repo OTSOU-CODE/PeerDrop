@@ -149,8 +149,7 @@ const feedHandlers = {
   },
   onCancel: fileId => transfers.cancelTransfer(fileId),
   onTogglePause: fileId => transfers.togglePauseTransfer(fileId),
-  onUnshare: fileId => room.unshareFile(fileId),
-  onStream: meta => media.requestVideoStream(meta)
+  onUnshare: fileId => room.unshareFile(fileId)
 };
 
 const memberHandlers = {
@@ -186,7 +185,6 @@ const room = new RoomController({
   onFilesRemoved: ids => removeFileCards(ids),
   onFileUnavailable: fileId => transfers.handleFileUnavailable(fileId),
   onPeerWantsFile: (requesterId, fileId) => transfers.sendFileToPeer(requesterId, fileId),
-  onPeerWantsStream: (requesterId, fileId) => media.sendVideoStreamToPeer(requesterId, fileId),
   onMessagesReset: () => renderAllMessages(chatHandlers),
   onMessageAdded: msg => {
     appendMessage(msg, chatHandlers);
@@ -236,7 +234,7 @@ const media = new MediaStreamManager(room, {
     const msg = $('stream-status-msg');
     if (title) title.textContent = label;
     if (video) video.srcObject = stream;
-    if (msg) msg.textContent = 'Streaming live peer-to-peer.';
+    if (msg) msg.textContent = 'Viewing shared screen.';
     dlg?.showModal();
   },
   onRemoteStreamClosed: call => {
