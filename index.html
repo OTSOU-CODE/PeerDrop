@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="description" content="Direct browser-to-browser file sharing, room chat, and streaming. No accounts. No cloud storage."/>
+  <meta name="referrer" content="no-referrer"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https: wss: stun: turn: turns:; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none';"/>
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F6F7"/>
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0A0B"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <title>PeerDrop — Direct P2P File Sharing</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png"/>
+  <link rel="manifest" href="./manifest.json"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body>
+  <!-- Inline Lucide-style stroke icon sprite (zero mixed OS emojis) -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+      <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.33-5M1 1l22 22"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
+      <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/></symbol>
+      <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-reply" viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+      <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></symbol>
+      <symbol id="i-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></symbol>
+      <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+      <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Live accessibility regions (split polite vs assertive errors) -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast-polite" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+  <div id="toast-assertive" class="toast-region toast-region-alert" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Full-viewport drag-and-drop overlay (zero flicker) -->
+  <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-overlay-inner">
+      <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-upload"/></svg>
+      <p class="drop-overlay-title">Drop files or folders to share</p>
+      <p class="drop-overlay-sub">Sent directly peer-to-peer — nothing is uploaded to a cloud server.</p>
+    </div>
+  </div>
+
+  <!-- ═══ HOME VIEW ═══ -->
+  <div id="home-view" class="home-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/logo-light.png" alt="" width="28" height="28" class="logo-mark logo-for-light"/>
+        <img src="./icons/logo-dark.png" alt="" width="28" height="28" class="logo-mark logo-for-dark"/>
+        <span class="brand-name">PeerDrop</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill pill-status">
+          <span class="dot dot-ok" aria-hidden="true"></span>
+          Direct P2P
+        </span>
+        <button id="btn-theme-home" type="button" class="icon-btn" aria-label="Toggle light or dark theme">
+          <svg class="icon theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+        <button id="btn-settings-home" type="button" class="icon-btn" aria-label="Connection and privacy settings">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-settings"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <div class="hero">
+        <img src="./icons/logo-light.png" alt="PeerDrop logo" width="68" height="68" class="hero-logo logo-for-light"/>
+        <img src="./icons/logo-dark.png" alt="PeerDrop logo" width="68" height="68" class="hero-logo logo-for-dark"/>
+        <h1 class="hero-title">Share files directly.</h1>
+        <p class="hero-subtitle">Fast, private browser-to-browser transfers, room chat, and streaming. No accounts. No cloud storage.</p>
+      </div>
+
+      <div class="card home-card">
+        <form id="create-room-form" class="home-section" novalidate>
+          <label for="input-display-name" class="field-label">Display Name</label>
+          <div class="name-input-wrap">
+            <span id="home-avatar-preview" class="avatar avatar-sm" aria-hidden="true">?</span>
+            <input id="input-display-name" class="input" type="text" maxlength="32" placeholder="What should we call you?" autocomplete="nickname" aria-describedby="name-error"/>
+          </div>
+          <p id="name-error" class="field-error" role="alert" hidden></p>
+
+          <label class="checkbox-row">
+            <input id="chk-e2ee" type="checkbox" checked/>
+            <span>Encrypt room with link key (AES-256-GCM)</span>
+          </label>
+
+          <button id="btn-create-room" type="submit" class="btn btn-primary btn-block btn-lg">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>
+            <span class="btn-label">Create Room</span>
+          </button>
+        </form>
+
+        <div class="divider"><span>OR JOIN WITH CODE</span></div>
+
+        <form id="join-room-form" class="home-section" novalidate>
+          <label for="input-join-code" class="sr-only">Room code</label>
+          <div class="join-row">
+            <input id="input-join-code" class="input input-code mono" type="text" maxlength="10" placeholder="A7K-92M" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="join-error"/>
+            <button id="btn-join-room" type="submit" class="btn btn-secondary">
+              <span class="btn-label">Join</span>
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </button>
+          </div>
+          <p id="join-error" class="field-error" role="alert" hidden></p>
+        </form>
+      </div>
+
+      <ul class="trust-strip" aria-label="Key features">
+        <li>
+          <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cloud-off"/></svg>
+          <span>No cloud storage</span>
+        </li>
+        <li>
+          <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>
+          <span>Streaming downloads</span>
+        </li>
+        <li>
+          <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-link"/></svg>
+          <span>Direct WebRTC</span>
+        </li>
+      </ul>
+      <p class="privacy-note">PeerJS signaling brokers see connection metadata; STUN/TURN servers and peers can observe IP addresses.</p>
+    </main>
+  </div>
+
+  <!-- ═══ ROOM VIEW ═══ -->
+  <div id="room-view" class="room-shell" hidden>
+    <header class="room-topbar">
+      <div class="room-topbar-left">
+        <img src="./icons/logo-light.png" alt="" width="24" height="24" class="logo-mark logo-for-light"/>
+        <img src="./icons/logo-dark.png" alt="" width="24" height="24" class="logo-mark logo-for-dark"/>
+        <h1 class="room-brand-title">PeerDrop</h1>
+      </div>
+
+      <div class="room-topbar-center">
+        <div class="room-code-pill">
+          <span class="pill-kicker">ROOM</span>
+          <span id="room-code-display" class="mono room-code-text">---</span>
+          <button id="btn-copy-link" type="button" class="icon-btn icon-btn-inline" aria-label="Copy invite link" title="Copy invite link">
+            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-copy"/></svg>
+          </button>
+          <button id="btn-show-qr" type="button" class="icon-btn icon-btn-inline" aria-label="Show invite QR code" title="Show QR code">
+            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-qr"/></svg>
+          </button>
+        </div>
+
+        <span id="peer-status-pill" class="pill pill-status">
+          <span id="peer-status-dot" class="dot dot-warn" aria-hidden="true"></span>
+          <span id="peer-count-display" class="tabular">Connecting…</span>
+        </span>
+      </div>
+
+      <div class="room-topbar-right">
+        <button id="btn-notif" type="button" class="icon-btn" aria-pressed="false" aria-label="Enable desktop notifications" title="Notifications">
+          <svg class="icon notif-icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-bell-off"/></svg>
+          <svg class="icon notif-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-bell"/></svg>
+        </button>
+        <button id="btn-theme-room" type="button" class="icon-btn" aria-label="Toggle light or dark theme" title="Theme">
+          <svg class="icon theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+        <button id="btn-screen-share" type="button" class="icon-btn" aria-pressed="false" aria-label="Share your screen" title="Share screen">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-monitor"/></svg>
+        </button>
+        <button id="btn-settings-room" type="button" class="icon-btn" aria-label="Room and connection settings" title="Settings">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-settings"/></svg>
+        </button>
+        <button id="btn-leave-room" type="button" class="btn btn-danger-outline" aria-label="Leave room" title="Leave room">
+          <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-log-out"/></svg>
+          <span class="hide-xs">Leave</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status / reconnect banner (replaces forced 2s reload!) -->
+    <div id="room-banner" class="room-banner" role="alert" hidden>
+      <span id="room-banner-text"></span>
+      <div class="room-banner-actions">
+        <button id="btn-banner-reconnect" type="button" class="btn btn-secondary btn-sm" hidden>
+          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-refresh"/></svg>
+          Reconnect
+        </button>
+        <button id="btn-banner-home" type="button" class="btn btn-secondary btn-sm" hidden>Return Home</button>
+      </div>
+    </div>
+
+    <!-- Knock approval banner (host only) -->
+    <div id="knock-queue" class="knock-queue" hidden></div>
+
+    <!-- Active screen share bar -->
+    <div id="screen-share-bar" class="share-live-bar" hidden>
+      <span class="dot dot-danger" aria-hidden="true"></span>
+      <span>Sharing your screen with the room</span>
+      <button id="btn-stop-screen" type="button" class="btn btn-danger-outline btn-sm">Stop Sharing</button>
+    </div>
+
+    <div class="room-grid" data-mobile-tab="files">
+      <!-- Left Column: Members -->
+      <aside id="panel-members" class="room-panel panel-members" aria-label="Room members">
+        <div class="panel-head">
+          <h2 class="section-label">MEMBERS (<span id="member-count-num" class="tabular">0</span>)</h2>
+          <button id="btn-copy-code-side" type="button" class="btn-text-xs" aria-label="Copy room code">Copy code</button>
+        </div>
+        <div id="user-list" class="member-list" role="list"></div>
+        <div id="host-controls" class="host-controls" hidden>
+          <label class="checkbox-row checkbox-compact">
+            <input id="chk-room-lock" type="checkbox"/>
+            <span>Lock room</span>
+          </label>
+          <label class="checkbox-row checkbox-compact">
+            <input id="chk-room-knock" type="checkbox"/>
+            <span>Approve new joins</span>
+          </label>
+        </div>
+        <div class="panel-foot">
+          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shield"/></svg>
+          <span id="security-status-text">DTLS Transport</span>
+        </div>
+      </aside>
+
+      <!-- Center Column: Dropzone + Shared Files -->
+      <main id="panel-files" class="room-panel panel-files" aria-label="Shared files">
+        <section class="dropzone" aria-label="Send files">
+          <div class="dropzone-info">
+            <svg class="icon dropzone-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-upload"/></svg>
+            <div>
+              <p class="dropzone-title">Drop files, folders, or paste (Ctrl+V)</p>
+              <p class="dropzone-sub">Direct WebRTC transfer. Large files stream to disk when supported.</p>
+            </div>
+          </div>
+          <input id="room-file-input" type="file" hidden multiple aria-hidden="true"/>
+          <button id="btn-attach" type="button" class="btn btn-primary">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>
+            <span>Send Files</span>
+          </button>
+        </section>
+
+        <div class="panel-head files-head">
+          <h2 class="section-label">SHARED FILES (<span id="file-count-num" class="tabular">0</span>)</h2>
+          <button id="btn-download-all-zip" type="button" class="btn btn-secondary btn-sm" hidden>
+            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-archive"/></svg>
+            <span>Save Mine as ZIP</span>
+          </button>
+        </div>
+
+        <div id="file-feed" class="file-feed" role="list">
+          <div id="empty-feed-msg" class="empty-state">
+            <svg class="icon empty-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-folder"/></svg>
+            <p class="empty-title">No files shared yet</p>
+            <p class="empty-sub">Drop files above, paste an image, or share your invite link so others can join.</p>
+            <div class="empty-actions">
+              <button id="btn-empty-copy" type="button" class="btn btn-secondary btn-sm">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-link"/></svg>
+                Copy Invite Link
+              </button>
+              <button id="btn-empty-qr" type="button" class="btn btn-secondary btn-sm">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-qr"/></svg>
+                Show QR Code
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Column: Room Chat -->
+      <aside id="panel-chat" class="room-panel panel-chat" aria-label="Room chat">
+        <div class="panel-head">
+          <h2 class="section-label">ROOM CHAT</h2>
+          <span class="chat-hint">Markdown supported</span>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-atomic="false" aria-relevant="additions">
+          <div id="chat-empty" class="chat-empty">Messages stay in memory only and disappear when the room closes.</div>
+        </div>
+
+        <button id="btn-chat-scroll" type="button" class="chat-scroll-pill" hidden aria-label="Jump to latest message">
+          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-down"/></svg>
+          <span id="chat-scroll-count" class="tabular">0</span>
+        </button>
+
+        <div id="typing-indicator" class="typing-indicator" aria-live="polite" hidden></div>
+
+        <div id="chat-reply-bar" class="chat-reply-bar" hidden>
+          <span id="chat-reply-text" class="truncate"></span>
+          <button id="btn-cancel-reply" type="button" class="icon-btn icon-btn-inline" aria-label="Cancel reply">
+            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
+
+        <form id="chat-form" class="chat-composer" novalidate>
+          <button id="btn-chat-attach" type="button" class="icon-btn" aria-label="Attach file" title="Attach file">
+            <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-paperclip"/></svg>
+          </button>
+          <label for="chat-input" class="sr-only">Message room</label>
+          <textarea id="chat-input" class="chat-input" rows="1" maxlength="4000" placeholder="Message room…"></textarea>
+          <button id="btn-chat-send" type="submit" class="icon-btn icon-btn-primary" aria-label="Send message">
+            <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+          </button>
+        </form>
+      </aside>
+    </div>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-tabs" aria-label="Room sections">
+      <button type="button" class="mobile-tab is-active" data-tab="files" aria-pressed="true">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-folder"/></svg>
+        <span>Files</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="chat" aria-pressed="false">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-message"/></svg>
+        <span>Chat</span>
+        <span id="mobile-chat-badge" class="tab-badge tabular" hidden>0</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="members" aria-pressed="false">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg>
+        <span>Members</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ═══ NATIVE DIALOGS ═══ -->
+  <dialog id="qr-dialog" class="dialog">
+    <div class="dialog-head">
+      <h2 class="dialog-title">Invite to Room</h2>
+      <button type="button" class="icon-btn" data-close-dialog aria-label="Close">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body qr-body">
+      <div id="qr-container" class="qr-box" aria-label="Room invite QR code"></div>
+      <p id="qr-room-code" class="mono qr-code-label"></p>
+      <p id="qr-fingerprint" class="mono dialog-muted" hidden></p>
+      <button id="btn-qr-copy" type="button" class="btn btn-primary btn-block">
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-link"/></svg>
+        Copy Invite Link
+      </button>
+    </div>
+  </dialog>
+
+  <dialog id="settings-dialog" class="dialog">
+    <div class="dialog-head">
+      <h2 class="dialog-title">Settings</h2>
+      <button type="button" class="icon-btn" data-close-dialog aria-label="Close">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <form id="settings-form" class="dialog-body" method="dialog">
+      <fieldset class="fieldset">
+        <legend class="section-label">Preferences</legend>
+        <label class="checkbox-row">
+          <input id="set-sound" type="checkbox"/>
+          <span>Subtle audio cues (muted by default)</span>
+        </label>
+        <label class="checkbox-row">
+          <input id="set-notif-preview" type="checkbox"/>
+          <span>Show filenames in desktop notifications</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend class="section-label">Custom Signaling Server (Optional)</legend>
+        <p class="dialog-muted">Leave blank to use the default public PeerJS broker.</p>
+        <label class="field-label" for="set-broker-host">PeerServer Host</label>
+        <input id="set-broker-host" class="input" type="text" placeholder="peer.example.com"/>
+        <div class="field-row-2">
+          <div>
+            <label class="field-label" for="set-broker-port">Port</label>
+            <input id="set-broker-port" class="input" type="text" inputmode="numeric" placeholder="443"/>
+          </div>
+          <div>
+            <label class="field-label" for="set-broker-path">Path</label>
+            <input id="set-broker-path" class="input" type="text" placeholder="/peerjs"/>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input id="set-broker-secure" type="checkbox" checked/>
+          <span>Use TLS / WSS</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend class="section-label">Custom TURN Relay (Recommended for Strict NAT)</legend>
+        <p class="dialog-muted">Helps direct connections succeed on mobile carriers and corporate Wi-Fi.</p>
+        <label class="field-label" for="set-turn-url">TURN URL</label>
+        <input id="set-turn-url" class="input" type="text" placeholder="turn:relay.example.com:3478?transport=udp"/>
+        <div class="field-row-2">
+          <div>
+            <label class="field-label" for="set-turn-user">Username</label>
+            <input id="set-turn-user" class="input" type="text" autocomplete="off"/>
+          </div>
+          <div>
+            <label class="field-label" for="set-turn-pass">Credential</label>
+            <input id="set-turn-pass" class="input" type="password" autocomplete="off"/>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="leave-dialog" class="dialog dialog-sm">
+    <div class="dialog-head">
+      <h2 class="dialog-title">Leave room?</h2>
+    </div>
+    <div class="dialog-body">
+      <p id="leave-dialog-msg" class="dialog-muted">Active transfers will be interrupted if you leave now.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog>Stay</button>
+        <button id="btn-confirm-leave" type="button" class="btn btn-danger-outline">Leave Room</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="danger-file-dialog" class="dialog dialog-sm">
+    <div class="dialog-head">
+      <h2 class="dialog-title danger-title">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg>
+        Potentially executable file
+      </h2>
+    </div>
+    <div class="dialog-body">
+      <p class="dialog-muted">Only download and open <strong id="danger-file-name" dir="auto"></strong> if you completely trust the sender.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog>Cancel</button>
+        <button id="btn-confirm-danger-dl" type="button" class="btn btn-primary">Download Anyway</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="stream-dialog" class="dialog dialog-lg">
+    <div class="dialog-head">
+      <h2 id="stream-dialog-title" class="dialog-title">Live Stream</h2>
+      <button id="btn-close-stream" type="button" class="icon-btn" aria-label="Close stream">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <video id="stream-video" class="stream-video" controls autoplay playsinline></video>
+      <p id="stream-status-msg" class="dialog-muted"></p>
+    </div>
+  </dialog>
+
+  <script src="./vendor/peerjs.min.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
